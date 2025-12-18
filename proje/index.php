@@ -1,5 +1,29 @@
 <?php
 
+// Load environment variables from .env file
+if (file_exists('.env')) {
+    $env = file('.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($env as $line) {
+        if (strpos($line, '=') !== false && strpos($line, '#') !== 0) {
+            list($key, $value) = explode('=', $line, 2);
+            $_ENV[$key] = $value;
+            putenv("$key=$value");
+        }
+    }
+}
+
+// Load environment variables from .env file
+if (file_exists('.env')) {
+    $env = file('.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($env as $line) {
+        if (strpos($line, '=') !== false && strpos($line, '#') !== 0) {
+            list($key, $value) = explode('=', $line, 2);
+            $_ENV[$key] = $value;
+            putenv("$key=$value");
+        }
+    }
+}
+
 session_start();
 
 // DUYURU
@@ -68,16 +92,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['email']) && isset($_PO
         $mail = new PHPMailer(true); // true parametresi Exception'ları aktif eder
         try {
             $mail->isSMTP();
-            $mail->Host = 'smtp.gmail.com';
+            $mail->Host = $_ENV['EMAIL_HOST'] ?? 'smtp.gmail.com';
             $mail->SMTPAuth = true;
-            $mail->Username = 'betulgenc718@gmail.com';
-            $mail->Password = 'ukxnqucucmwadnja'; // GERÇEK ŞİFRENİZİ BURAYA YAZMAYIN, uygulama şifresi kullanın!
+            $mail->Username = $_ENV['EMAIL_USERNAME'] ?? 'your_email@example.com';
+            $mail->Password = $_ENV['EMAIL_PASSWORD'] ?? 'YOUR_APP_PASSWORD_HERE'; // GERÇEK ŞİFRENİZİ BURAYA YAZMAYIN, uygulama şifresi kullanın!
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port = 587;
+            $mail->Port = $_ENV['EMAIL_PORT'] ?? 587;
             $mail->CharSet = 'UTF-8'; // Türkçe karakterler için
 
-            $mail->setFrom('betulgenc718@gmail.com', 'Betül Genç - Cosmic Books');
-            $mail->addAddress('betulgenc718@gmail.com');  // Bildirimleri kendi adresinize alın
+            $mail->setFrom($_ENV['EMAIL_USERNAME'] ?? 'your_email@example.com', 'Cosmic Books');
+            $mail->addAddress($_ENV['EMAIL_USERNAME'] ?? 'your_email@example.com');  // Bildirimleri kendi adresinize alın
             $mail->addReplyTo($email); // Kullanıcının gönderdiği adrese yanıtla
 
             $mail->isHTML(true); // E-postayı HTML formatında göndermek isterseniz
@@ -364,8 +388,8 @@ if (isset($_SESSION['active_sessions']) && !empty($_SESSION['active_sessions']))
             <div class="col-md-6 mb-3 mb-md-0">
                 <h3>İletişim</h3>
                 <h6>E-posta</h6>
-                <a href="mailto:betulgenc718@gmail.com" class="link-dark link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">
-                    betulgenc718@gmail.com
+                <a href="mailto:<?php echo htmlspecialchars($_ENV['CONTACT_EMAIL'] ?? 'contact@example.com'); ?>" class="link-dark link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">
+                    <?php echo htmlspecialchars($_ENV['CONTACT_EMAIL'] ?? 'contact@example.com'); ?>
                 </a>
             </div>
             <div class="col-md-6">

@@ -1,11 +1,17 @@
 <?php
 session_start();
 
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "proje";
-
+// Load environment variables from .env file
+if (file_exists('.env')) {
+    $env = file('.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($env as $line) {
+        if (strpos($line, '=') !== false && strpos($line, '#') !== 0) {
+            list($key, $value) = explode('=', $line, 2);
+            $_ENV[$key] = $value;
+            putenv("$key=$value");
+        }
+    }
+}
 $conn = new mysqli($servername, $username, $password, $dbname);
 
 if ($conn->connect_error) {
